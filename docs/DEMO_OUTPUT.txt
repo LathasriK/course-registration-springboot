@@ -1,0 +1,83 @@
+# Recorded run of scripts/demo-curl.sh against 'mvn spring-boot:run' (JBR 17.0.14), 2026-12-13, by the agent.
+
+### 1. ana enrolls (seat free) -> 201 ENROLLED
+$ curl -s -w ' [%{http_code}]' -X POST http://localhost:8080/api/offerings/CS101-F26/enrollments -H 'Content-Type: application/json' -d '{"learnerId":"ana"}'
+{"offeringId":"CS101-F26","learnerId":"ana","outcome":"ENROLLED"} [201]
+
+### 2. ben enrolls -> 201 ENROLLED (now full)
+$ curl -s -w ' [%{http_code}]' -X POST http://localhost:8080/api/offerings/CS101-F26/enrollments -H 'Content-Type: application/json' -d '{"learnerId":"ben"}'
+{"offeringId":"CS101-F26","learnerId":"ben","outcome":"ENROLLED"} [201]
+
+### 3. cara requests when full -> 202 WAITLISTED
+$ curl -s -w ' [%{http_code}]' -X POST http://localhost:8080/api/offerings/CS101-F26/enrollments -H 'Content-Type: application/json' -d '{"learnerId":"cara"}'
+{"offeringId":"CS101-F26","learnerId":"cara","outcome":"WAITLISTED"} [202]
+
+### 4. dev requests when full -> 202 WAITLISTED
+$ curl -s -w ' [%{http_code}]' -X POST http://localhost:8080/api/offerings/CS101-F26/enrollments -H 'Content-Type: application/json' -d '{"learnerId":"dev"}'
+{"offeringId":"CS101-F26","learnerId":"dev","outcome":"WAITLISTED"} [202]
+
+### 5. cara again (duplicate) -> 409 ALREADY_WAITLISTED
+$ curl -s -w ' [%{http_code}]' -X POST http://localhost:8080/api/offerings/CS101-F26/enrollments -H 'Content-Type: application/json' -d '{"learnerId":"cara"}'
+{"type":"about:blank","title":"Conflict","status":409,"detail":"Learner cara is already on the waitlist for CS101-F26","instance":"/api/offerings/CS101-F26/enrollments","code":"ALREADY_WAITLISTED","errors":[]} [409]
+
+### 6. eli lacks prerequisite -> 422 PREREQUISITE_NOT_MET
+$ curl -s -w ' [%{http_code}]' -X POST http://localhost:8080/api/offerings/CS101-F26/enrollments -H 'Content-Type: application/json' -d '{"learnerId":"eli"}'
+{"type":"about:blank","title":"Unprocessable Entity","status":422,"detail":"Learner eli does not meet the prerequisite for CS101-F26","instance":"/api/offerings/CS101-F26/enrollments","code":"PREREQUISITE_NOT_MET","errors":[]} [422]
+
+### 7. blank learner id -> 400 VALIDATION_FAILED
+$ curl -s -w ' [%{http_code}]' -X POST http://localhost:8080/api/offerings/CS101-F26/enrollments -H 'Content-Type: application/json' -d '{"learnerId":" "}'
+{"type":"about:blank","title":"Bad Request","status":400,"detail":"Request failed validation","instance":"/api/offerings/CS101-F26/enrollments","code":"VALIDATION_FAILED","errors":[{"field":"learnerId","message":"must not be blank"}]} [400]
+
+### 8. malformed JSON -> 400 MALFORMED_REQUEST
+$ curl -s -w ' [%{http_code}]' -X POST http://localhost:8080/api/offerings/CS101-F26/enrollments -H 'Content-Type: application/json' -d '{"learnerId":'
+{"type":"about:blank","title":"Bad Request","status":400,"detail":"Request body is missing, not valid JSON, or has unknown or wrongly typed fields","instance":"/api/offerings/CS101-F26/enrollments","code":"MALFORMED_REQUEST","errors":[]} [400]
+
+### 9. offering and waitlist
+$ curl -s http://localhost:8080/api/offerings/CS101-F26; echo; curl -s http://localhost:8080/api/offerings/CS101-F26/waitlist
+{"offeringId":"CS101-F26","capacity":2,"enrolledCount":2,"availableSeats":0,"enrolled":["ana","ben"],"waitlistSize":2}
+{"offeringId":"CS101-F26","entries":[{"position":1,"learnerId":"cara","eligible":true},{"position":2,"learnerId":"dev","eligible":true}]}
+
+### 10. cara loses eligibility (stays in place)
+$ curl -s -w ' [%{http_code}]' -X PUT http://localhost:8080/api/offerings/CS101-F26/learners/cara/eligibility -H 'Content-Type: application/json' -d '{"eligible":false}'
+{"offeringId":"CS101-F26","learnerId":"cara","eligible":false,"outcome":"UPDATED","promoted":[]} [200]
+
+### 11. waitlist shows cara at position 1, eligible=false
+$ curl -s http://localhost:8080/api/offerings/CS101-F26/waitlist
+{"offeringId":"CS101-F26","entries":[{"position":1,"learnerId":"cara","eligible":false},{"position":2,"learnerId":"dev","eligible":true}]}
+
+### 12. ana drops -> cara skipped but kept, dev promoted
+$ curl -s -w ' [%{http_code}]' -X DELETE http://localhost:8080/api/offerings/CS101-F26/enrollments/ana
+{"offeringId":"CS101-F26","learnerId":"ana","outcome":"DROPPED","promoted":["dev"]} [200]
+
+### 13. ana drops again -> 409 NOT_ENROLLED
+$ curl -s -w ' [%{http_code}]' -X DELETE http://localhost:8080/api/offerings/CS101-F26/enrollments/ana
+{"type":"about:blank","title":"Conflict","status":409,"detail":"Learner ana holds no seat in CS101-F26","instance":"/api/offerings/CS101-F26/enrollments/ana","code":"NOT_ENROLLED","errors":[]} [409]
+
+### 14. cara (waitlisted) drops -> 409 NOT_ENROLLED
+$ curl -s -w ' [%{http_code}]' -X DELETE http://localhost:8080/api/offerings/CS101-F26/enrollments/cara
+{"type":"about:blank","title":"Conflict","status":409,"detail":"Learner cara holds no seat in CS101-F26","instance":"/api/offerings/CS101-F26/enrollments/cara","code":"NOT_ENROLLED","errors":[]} [409]
+
+### 15. unknown learner -> 404 LEARNER_NOT_FOUND
+$ curl -s -w ' [%{http_code}]' -X DELETE http://localhost:8080/api/offerings/CS101-F26/enrollments/zoe
+{"type":"about:blank","title":"Not Found","status":404,"detail":"Unknown learner zoe","instance":"/api/offerings/CS101-F26/enrollments/zoe","code":"LEARNER_NOT_FOUND","errors":[]} [404]
+
+### 16. unknown offering -> 404 OFFERING_NOT_FOUND
+$ curl -s -w ' [%{http_code}]' http://localhost:8080/api/offerings/NOPE
+{"type":"about:blank","title":"Not Found","status":404,"detail":"Unknown offering NOPE","instance":"/api/offerings/NOPE","code":"OFFERING_NOT_FOUND","errors":[]} [404]
+
+### 17. cara regains eligibility (no free seat yet)
+$ curl -s -w ' [%{http_code}]' -X PUT http://localhost:8080/api/offerings/CS101-F26/learners/cara/eligibility -H 'Content-Type: application/json' -d '{"eligible":true}'
+{"offeringId":"CS101-F26","learnerId":"cara","eligible":true,"outcome":"UPDATED","promoted":[]} [200]
+
+### 18. ben drops -> cara promoted with original priority
+$ curl -s -w ' [%{http_code}]' -X DELETE http://localhost:8080/api/offerings/CS101-F26/enrollments/ben
+{"offeringId":"CS101-F26","learnerId":"ben","outcome":"DROPPED","promoted":["cara"]} [200]
+
+### 19. ana enrolls again after dropping -> 202 (full)
+$ curl -s -w ' [%{http_code}]' -X POST http://localhost:8080/api/offerings/CS101-F26/enrollments -H 'Content-Type: application/json' -d '{"learnerId":"ana"}'
+{"offeringId":"CS101-F26","learnerId":"ana","outcome":"WAITLISTED"} [202]
+
+### 20. final offering and waitlist
+$ curl -s http://localhost:8080/api/offerings/CS101-F26; echo; curl -s http://localhost:8080/api/offerings/CS101-F26/waitlist
+{"offeringId":"CS101-F26","capacity":2,"enrolledCount":2,"availableSeats":0,"enrolled":["dev","cara"],"waitlistSize":1}
+{"offeringId":"CS101-F26","entries":[{"position":1,"learnerId":"ana","eligible":true}]}

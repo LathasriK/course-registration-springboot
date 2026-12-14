@@ -1,0 +1,22 @@
+# Test profile for HttpConcurrencyTest: one seat, sixteen eligible learners L0..L15.
+registration:
+  offering:
+    id: RACE-1
+    capacity: 1
+  learners:
+    - { id: L0,  eligible: true }
+    - { id: L1,  eligible: true }
+    - { id: L2,  eligible: true }
+    - { id: L3,  eligible: true }
+    - { id: L4,  eligible: true }
+    - { id: L5,  eligible: true }
+    - { id: L6,  eligible: true }
+    - { id: L7,  eligible: true }
+    - { id: L8,  eligible: true }
+    - { id: L9,  eligible: true }
+    - { id: L10, eligible: true }
+    - { id: L11, eligible: true }
+    - { id: L12, eligible: true }
+    - { id: L13, eligible: true }
+    - { id: L14, eligible: true }
+    - { id: L15, eligible: true }

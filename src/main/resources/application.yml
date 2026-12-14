@@ -1,0 +1,28 @@
+# Deterministic demonstration data. State is in memory and resets on every restart.
+registration:
+  offering:
+    id: CS101-F26
+    capacity: 2
+  learners:
+    - { id: ana,  eligible: true }
+    - { id: ben,  eligible: true }
+    - { id: cara, eligible: true }
+    - { id: dev,  eligible: true }
+    - { id: eli,  eligible: false }   # has not met the prerequisite
+
+spring:
+  application:
+    name: course-registration-springboot
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+    mapper:
+      allow-coercion-of-scalars: false
+  mvc:
+    problemdetails:
+      enabled: false   # handled by ApiExceptionHandler
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never

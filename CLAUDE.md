@@ -1,0 +1,8 @@
+# Course waitlist assessment (Spring Boot REST copy) — Claude Code instructions
+Read docs/ASSESSMENT.pdf (or ASSESSMENT.txt, extracted verbatim), REQUIREMENTS.md, TECHNICAL_DESIGN.md, DECISIONS.md, TEST_PLAN.md, LIMITATIONS.md, AI_USAGE.md and HANDOVER.md before editing. The PDF takes precedence. Recruiter confirmed no starter or rubric is available. Do not invent rubric scores.
+
+This folder (course-registration-springboot) is a separate copy of the finished plain Java build, extended by candidate decision into a minimal Spring Boot 3.5.16 REST service (Java 17, Maven, Spring Web, Bean Validation, JUnit 5, MockMvc). Never modify the original plain Java folder. One offering, in-memory; no frontend, database, JPA, security, messaging, containers, deployment or policy engine. Business rules live in framework-free classes in `org.example.registration`; HTTP concerns stay in `.api`, wiring in `.config`. Preserve all confirmed decisions (DECISIONS.md D01–D19); surface contradictions and get candidate approval before changing behaviour.
+
+Work in small increments, define tests first, run them with JAVA_HOME set to a JDK 17, inspect results and update the documents to match actual code. Do not install software or publish anything without permission. No Git, no remote push, no automatic submission. Never expose secrets or send assessment files to unrelated services. Do not bypass tool permissions.
+
+Maintain docs/AI_USAGE.md with actual prompts, response summaries, disposition, rationale, affected files and verification evidence. Distinguish agent tests from candidate independent review; never invent approvals or passing tests. Ask the candidate to inspect and independently run tests before submission. Update HANDOVER.md after each increment.

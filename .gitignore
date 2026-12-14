@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.env
+.claude/settings.local.json
+
+# Not published (D20): employer's assessment text and local submission packages
+docs/ASSESSMENT.pdf
+docs/ASSESSMENT.txt
+*.zip
